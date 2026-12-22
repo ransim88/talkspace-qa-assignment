@@ -10,7 +10,7 @@ Assignment text and page URL. If either is missing, ask Ran.
 
 ## Steps
 1. Create the project folder. Run `npm init playwright@latest` (TypeScript, no GitHub Actions unless asked). Add `docs/`.
-2. Save the assignment text in `docs/assignment.md`.
+2. Read the assignment text. Do not save it in the repo. It belongs to the company.
 3. Run `qa-page-review` on the URL.
 4. Run `qa-test-plan`. Stop. Show Ran the plan. Wait for Ran's notes and approval.
 5. Run `qa-playwright-generate`.

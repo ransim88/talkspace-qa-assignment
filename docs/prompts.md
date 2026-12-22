@@ -22,7 +22,7 @@ and skills for:
 ```
 sounds great!
 this is the assignment:
-[the assignment text, saved in docs/assignment.md]
+[the assignment text]
 ```
 
 The skills that came out of this session are part of the prompting:
