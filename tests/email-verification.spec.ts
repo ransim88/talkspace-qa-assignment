@@ -10,8 +10,6 @@ import { MOCK_OTP_TOKEN, MOCK_RESENT_OTP_TOKEN, MOCK_USER_ID } from '../utils/ta
 
 const CODE = '123456';
 const OTP_SCREEN_TIMEOUT_MS = 20_000;
-const VERIFIED_LOGIN_URL =
-  'https://app.canary.talkspace.com/login#firstEmailVerification=true&tlt=mock-token';
 
 async function registerAndOpenOtpScreen(
   page: Page,
@@ -43,17 +41,14 @@ test.describe('Email verification (OTP), mocked', () => {
     user,
   }) => {
     await registerAndOpenOtpScreen(page, signupPage, otpPage, api, user);
-    // A stub login page stops the app from using the mock token and rewriting the URL.
-    await page.route('**/login', (route) =>
-      route.fulfill({ contentType: 'text/html', body: '<h1>Login stub</h1>' }),
-    );
-    await api.mockOtpAccepted(VERIFIED_LOGIN_URL);
+    await api.stubLoginPage();
+    await api.mockOtpAccepted();
     const verification = waitForPost(page, API_PATHS.otp);
 
     await otpPage.enterCode(CODE);
 
     const status = (await verification).status();
-    log(`verification (mocked): status=${status} code=${CODE}`);
+    log(`verification (mocked): status=${status}`);
     expect(status).toBe(200);
     expect(api.otpRequests[0].postDataJSON()).toEqual({
       email: user.email,
@@ -79,7 +74,7 @@ test.describe('Email verification (OTP), mocked', () => {
     await otpPage.enterCode('000000');
 
     const status = (await verification).status();
-    log(`verification (mocked) with code 000000: status=${status}`);
+    log(`verification (mocked) with an invalid code: status=${status}`);
     expect(status).toBe(401);
     await expect(otpPage.error).toBeVisible();
     await expect(page).toHaveURL(/\/email-verification\/otp/);
@@ -107,10 +102,8 @@ test.describe('Email verification (OTP), mocked', () => {
       otpToken: MOCK_OTP_TOKEN,
     });
 
-    await page.route('**/login', (route) =>
-      route.fulfill({ contentType: 'text/html', body: '<h1>Login stub</h1>' }),
-    );
-    await api.mockOtpAccepted(VERIFIED_LOGIN_URL);
+    await api.stubLoginPage();
+    await api.mockOtpAccepted();
     await otpPage.enterCode(CODE);
 
     await expect(page).toHaveURL(/\/login#firstEmailVerification=true/, { timeout: 15_000 });

@@ -19,6 +19,14 @@ To watch the browser, run `npx playwright test --ui` or `npx playwright test --h
 
 No credentials are needed. `BASE_URL` changes the app under test.
 
+## Documents
+
+- [docs/test-plan.md](docs/test-plan.md): cases, status codes, what is not automated.
+- [docs/page-review.md](docs/page-review.md): what the page and the API do, and the findings.
+- [docs/prompts.md](docs/prompts.md): the AI prompts and how the output was checked.
+- [docs/ai-reflection.md](docs/ai-reflection.md): Part 2, the AI use reflection.
+- [docs/skills/](docs/skills/): the skills used to build the project.
+
 ## CI
 
 [.github/workflows/playwright.yml](.github/workflows/playwright.yml) runs on every push to `main`, on pull requests and on manual start. It runs the type check, lint and all tests in Chromium. It uploads the HTML report as the `playwright-report` artifact. In CI the config sets 1 worker and 2 retries.

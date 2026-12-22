@@ -26,7 +26,7 @@ Out of scope: login, payment (Stripe), therapist matching, mobile apps, load tes
 - Feature flags can change the form. Tests must not depend on flag state.
 
 ## Approach
-Functional, negative, boundary, accessibility basics. Chromium first.
+Functional, negative and boundary tests. Validation tests also check `aria-invalid`. Chromium first.
 
 ## Test cases
 | ID | Title | Pri | Type | Expected result | HTTP status | Automate |
@@ -36,12 +36,12 @@ Functional, negative, boundary, accessibility basics. Chromium first.
 | TC-003 | Short password is rejected | P1 | Boundary | "Password must be at least 8 characters." | No request | yes |
 | TC-004 | Short nickname is rejected | P1 | Boundary | "Must be at least 2 characters." | No request | yes |
 | TC-005 | Invalid email format is rejected | P1 | Negative | "Please enter an email." shown, no registration request | No request | yes |
-| TC-006 | Show/hide password toggle works | P2 | UI | Input type changes password to text and back | No request | yes |
+| TC-006 | Show/hide password toggle works | P2 | UI | Input type changes password to text and back | No request | no (extra) |
 | TC-007 | Missing state blocks signup | P1 | Negative | "Please select a state." | No request | yes |
-| TC-008 | Removed: merged into TC-009 | - | - | The real flow covers registration and the OTP screen | - | no |
+| TC-008 | Removed: merged into TC-009 | - | - | TC-009 covers registration and the OTP screen | - | no |
 | TC-009 | Registration and email verification with a valid code | P0 | Happy path | OTP screen shown. Code accepted. Redirect to `/login#firstEmailVerification=true` | Registration 201, OTP 200 (mocked) | yes, mocked API |
 | TC-010 | Rejected registration | P1 | Negative | The app sends `POST /v2/registration` with the entered email, nickname, password, country and state. After a 400, it shows "There was an error while registering." User stays on signup | Registration 400 (mocked) | yes, mocked API |
-| TC-011 | Legal links and Log in link go to the right pages | P2 | UI | Correct URLs, legal links open in new tab | Page load 200 | yes |
+| TC-011 | Legal links and Log in link go to the right pages | P2 | UI | Correct URLs, legal links open in new tab | Page load 200 | no (extra) |
 | TC-012 | Invalid OTP is rejected | P1 | Negative | "Error validating OTP". User stays on the OTP screen | Registration 201, OTP 401 (mocked) | yes, mocked API |
 | TC-013 | A resent code uses the new token and verifies the account | P1 | Happy path | Resend request is sent. The next OTP request uses the new token. Redirect to login | Registration 201, resend 200, OTP 200 (mocked) | yes, mocked API |
 

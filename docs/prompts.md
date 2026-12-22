@@ -1,6 +1,6 @@
 # AI prompts
 
-Tool: Claude Code (Claude).
+Tools: Claude Code (Claude) for all the work. Gemini helped me draft the longer, structured prompts (Prompts 4, 7 and 11).
 
 ## Session 1: skills, page review, test plan
 
@@ -22,7 +22,7 @@ and skills for:
 ```
 sounds great!
 this is the assignment:
-[the assignment text]
+[the full text of the take-home assignment, pasted as received. Not repeated here.]
 ```
 
 The skills that came out of this session are part of the prompting:
@@ -127,7 +127,7 @@ i want to verify the following points in the tests:
 4. how did you implemented the mail.tm ? api request to get the email, then continue?
 ```
 
-**Prompt 9** (after a failed TC-013 run, and a proposal to raise the email waits)
+**Prompt 9** (after a failed TC-013 run, and a proposal to raise the email waits. This first fix only hid the problem. Prompt 10 asked for the real cause)
 
 ```
 yes - also mark it as flaky in the playwright runner
@@ -154,6 +154,21 @@ Also update `README.md` and `docs/test-plan.md` to reflect this clean architectu
 Finally, remove any temporary debug files (like `zz-debug` or `HANDOFF.md`) and run the full 10-test suite (`--repeat-each=2`) to verify everything is clean and green.
 ```
 
+## Session 3: code review and reflection
+
+**Prompt 12**
+
+```
+please go over the home-assignment:
+[the full text of the take-home assignment. Not repeated here.]
+
+then :
+1. do a code review
+2. help me with part 2 and the prompts.md file
+```
+
+Claude ran the type check, lint and tests, and reported doc drift and small code issues. I approved the fixes.
+
 ## How the output was checked and corrected
 
 | What was wrong or unproven | How it was found | Correction |
@@ -161,13 +176,14 @@ Finally, remove any temporary debug files (like `zz-debug` or `HANDOFF.md`) and 
 | The page review said a POST "fires on submit" | Session notes flagged it as not verified | Reworded to what was observed |
 | The page review said no email error message exists | TC-005 failed | `a@b` shows "Please enter an email." |
 | TC-001 expected the country text to be visible | Test run | The text sits in a zero-height element. Assert on the dropdown |
-| TC-005 used `not-an-email` | Test run | The browser blocks it before the app. Use `a@b` |
+| TC-005 used `not-an-email` | Test run | The browser blocks it before the app. Use an email that the browser accepts and the app rejects (`qa@nodomain`) |
 | TC-010 expected the server's error text | Test run and probes | The app shows its own message |
-| The resend test failed with "Error validating OTP" | Parallel runs and response logging | Canary returned `429`. Real tests now run with one worker |
+| The resend test failed with "Error validating OTP" | Parallel runs and response logging | Canary returned `429`. The real-email tests were removed later |
 | The expected success status for registration was 200 | The new status assertion failed | Canary returns `201` |
 | The registration mock put its values after `#` | TC-009 checked the real `redirectURL` | The real values are in the query string. The mock now matches |
 | The email waits assumed delivery within seconds | TC-013 failed. A 5-run measurement | Longer waits and a retry did not help. mail.tm later returned no domains. The mail.tm tests were removed |
-| TC-009, 012 and 013 failed on slower runs | Failure report, a timing probe, and the app code | The app waits 2 seconds after registration when a `userID` is returned. The wait for the OTP screen is now 20 seconds |
+| TC-009, 012 and 013 failed in parallel runs | Failure report, a timing probe, and the app code | The app waits 2 seconds after registration when a `userID` is returned. The wait for the OTP screen is now 20 seconds |
+| Claude concluded that a duplicate registration left an unverified account | My inbox showed a "Sign in to your account" email | The account already existed. Recorded as a manual finding (protection against account enumeration) |
 | A real submit would create accounts on canary | Probe with all write requests blocked | All tests mock or abort writes. The suite creates no accounts |
 
 Checks on the final suite: type check, lint, and the full test run. See the README for how to run them.

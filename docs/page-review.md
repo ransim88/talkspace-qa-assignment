@@ -50,7 +50,7 @@ If `POST /v2/registration` fails with a non-JSON body, the form shows a raw pars
 Duplicate email: Talkspace protects against account enumeration. A registration with an email that already has an account returns `201` and opens `/email-verification/sent`. Talkspace sends a "Sign in to your account" email and does not say that the email exists. Verified manually on canary.
 
 ## Risks
-- Real account creation on the canary environment (test data cleanup).
+- A live test creates real accounts on canary (test data cleanup). The suite mocks all writes, so it creates no accounts.
 - Duplicate email: see Finding. The suite has no live duplicate-email test. It would need an existing account and would send a real email on each run.
 - Feature flags (LaunchDarkly) can change the form.
 - Third-party scripts can slow the page or fail in CI.

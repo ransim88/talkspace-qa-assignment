@@ -57,7 +57,13 @@ export class TalkspaceApi {
     await this.mock(REGISTRATION, this.registrationRequests, { status: 400, body: '{}' });
   }
 
-  async mockOtpAccepted(redirectUrl: string): Promise<void> {
+  /** The app redirects to this login URL after a valid code. */
+  get verifiedLoginUrl(): string {
+    return `${this.appOrigin}/login#firstEmailVerification=true&tlt=mock-token`;
+  }
+
+  async mockOtpAccepted(): Promise<void> {
+    const redirectUrl = this.verifiedLoginUrl;
     await this.mock(EMAIL_OTP, this.otpRequests, {
       status: 200,
       body: JSON.stringify({ data: { redirectUrl } }),
@@ -73,6 +79,13 @@ export class TalkspaceApi {
       status: 200,
       body: JSON.stringify({ data: { otpToken: MOCK_RESENT_OTP_TOKEN } }),
     });
+  }
+
+  /** A stub login page stops the app from using the mock token and rewriting the URL. */
+  async stubLoginPage(): Promise<void> {
+    await this.page.route('**/login', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<h1>Login stub</h1>' }),
+    );
   }
 
   private async mock(url: string, log: Request[], response: MockResponse): Promise<void> {
