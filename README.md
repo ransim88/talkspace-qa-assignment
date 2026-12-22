@@ -19,6 +19,10 @@ To watch the browser, run `npx playwright test --ui` or `npx playwright test --h
 
 No credentials are needed. `BASE_URL` changes the app under test.
 
+## CI
+
+[.github/workflows/playwright.yml](.github/workflows/playwright.yml) runs on every push to `main`, on pull requests and on manual start. It runs the type check, lint and all tests in Chromium. It uploads the HTML report as the `playwright-report` artifact. In CI the config sets 1 worker and 2 retries.
+
 ## Tests
 
 | Spec | Cases |
