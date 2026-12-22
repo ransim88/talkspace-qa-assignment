@@ -4,6 +4,21 @@
 In scope: signup form on `/signup/autoswitchpt`, registration, email verification.
 Out of scope: login, payment (Stripe), therapist matching, mobile apps, load tests, third-party SDKs.
 
+### Important, but not in the 10 automated tests
+| Area | Why it matters | Why it is not automated |
+|---|---|---|
+| Real account creation and real OTP check | Proves the backend contract | Needs a real mailbox. It creates accounts on canary |
+| Email delivery and the real OTP value | Users cannot verify without the email | Needs a test mailbox you control. External providers were unreliable (see Architecture notes) |
+| Duplicate email | Security: the app must not reveal that an email exists | Checked by hand: 201, `/email-verification/sent`, "Sign in to your account" email. A live test needs an existing account and sends a real email on each run |
+| Resend rate limit (429) | Defect: the page shows "Error validating OTP" and the response has no CORS header | Cannot be reproduced on demand. Canary limits real requests |
+| Non-JSON registration error body | Defect: the form shows a raw parser error | The page object and mocks support it, but it is not one of the 10 chosen cases |
+| OTP expiry and attempt limits | Security | Real backend behaviour is unknown. Not investigated |
+| Non-US country | The state field is removed for other countries | The page object and data builder support it. No test uses it |
+| TC-006 password toggle and TC-011 legal links | P2 UI checks | Kept as extras to stay within 10 tests |
+| Accessibility: keyboard order, contrast, focus after error | Compliance | Not checked yet |
+| Responsive layout and other browsers | Users use phones and Safari | Chromium on desktop only |
+| Contract tests between the app and the API | The mocks can drift from the real API | Needs a stable test environment |
+
 ## Assumptions and risks
 - The signup and OTP calls are mocked with `page.route()`. The suite creates no accounts.
 - The mocks follow the contract seen on canary. If the API changes, the tests can still pass.

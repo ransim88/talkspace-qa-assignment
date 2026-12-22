@@ -30,7 +30,7 @@ test.describe('Registration', () => {
       email: user.email,
       nickname: user.nickname,
       password: user.password,
-      customerInformation: { country: 'US', state: user.stateCode },
+      customerInformation: { country: user.countryCode ?? 'US', state: user.stateCode },
     });
   });
 });

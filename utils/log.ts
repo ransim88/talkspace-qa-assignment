@@ -7,5 +7,5 @@ export function log(message: string): void {
 }
 
 export function logUser(user: NewUser): void {
-  log(`user: email=${user.email} nickname=${user.nickname} state=${user.state || '(none)'}`);
+  log(`user: email=${user.email} nickname=${user.nickname} country=${user.country ?? 'United States'} state=${user.state || '(none)'}`);
 }

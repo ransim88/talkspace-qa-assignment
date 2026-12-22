@@ -67,7 +67,7 @@ test.describe('Signup form', () => {
   });
 
   test('TC-007 blocks signup without a state', async ({ signupPage, api }) => {
-    const user = buildUser({ state: '' });
+    const user = buildUser({ state: undefined, stateCode: undefined });
     logUser(user);
 
     await signupPage.register(user);

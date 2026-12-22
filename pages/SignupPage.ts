@@ -35,6 +35,11 @@ export class SignupPage {
   }
 
   /** The dropdown options have no ARIA role, so they are located by text. */
+  async selectCountry(name: string): Promise<void> {
+    await this.country.click();
+    await this.page.getByText(name, { exact: true }).click();
+  }
+
   async selectState(name: string): Promise<void> {
     await this.state.click();
     await this.page.getByText(name, { exact: true }).click();
@@ -44,6 +49,7 @@ export class SignupPage {
     await this.email.fill(user.email);
     await this.password.fill(user.password);
     await this.nickname.fill(user.nickname);
+    if (user.country) await this.selectCountry(user.country);
     if (user.state) await this.selectState(user.state);
   }
 
